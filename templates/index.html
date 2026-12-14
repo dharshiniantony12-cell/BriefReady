@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BriefReady</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">B</div>
+      <div>
+        <h1>BriefReady</h1>
+        <p>From unclear client requests to clear project briefs</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <label class="sample-label" for="sampleSelect">Load Sample Request</label>
+      <select id="sampleSelect">
+        <option value="">Choose a preset…</option>
+        <option value="vague">Vague Website Request</option>
+        <option value="conflict">Conflicting App Request</option>
+        <option value="ecommerce">Detailed E-Commerce Request</option>
+      </select>
+      <button id="resetBtn" class="button ghost">Reset / New Request</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="source-panel panel">
+      <div class="source-header">
+        <div>
+          <span class="eyebrow">SOURCE</span>
+          <h2>Client request</h2>
+        </div>
+        <span class="ai-badge">AI-assisted</span>
+      </div>
+      <textarea id="requestText" spellcheck="true" placeholder="Paste the client request here…"></textarea>
+      <button id="analyzeBtn" class="button primary analyze-button">
+        <span class="spinner" hidden></span>
+        <span class="button-text">Analyze Request</span>
+      </button>
+      <div id="saveIndicator" class="save-indicator" role="status">Draft saved locally</div>
+      <div id="errorBox" class="error-box" hidden></div>
+
+      <div id="acceptPanel" class="accept-panel" hidden>
+        <div class="accept-panel-header">
+          <span class="accept-panel-icon">📋</span>
+          <div>
+            <strong>Analysis ready — review before proceeding</strong>
+            <p id="acceptSummary"></p>
+          </div>
+        </div>
+        <ul id="acceptIssueList" class="accept-issue-list"></ul>
+        <div class="accept-actions">
+          <button id="acceptProceedBtn" class="button primary">Accept &amp; Proceed</button>
+          <button id="reviewFirstBtn" class="button ghost">Review First</button>
+        </div>
+      </div>
+
+      <div id="auditArea" hidden>
+        <div id="conflictBanner" class="conflict-banner" hidden></div>
+        <div class="section-divider">
+          <h3>Original request</h3>
+          <span id="charCount"></span>
+        </div>
+        <pre id="originalText" class="original-box"></pre>
+
+        <div class="section-divider audit-title">
+          <h3>Requirements audit</h3>
+          <div class="filters" aria-label="Filter requirements">
+            <button class="filter active" data-filter="All">All</button>
+            <button class="filter" data-filter="Confirmed">Confirmed</button>
+            <button class="filter" data-filter="Unclear">Unclear</button>
+            <button class="filter" data-filter="Missing">Missing</button>
+          </div>
+        </div>
+        <div id="requirementsList" class="requirements-list"></div>
+      </div>
+    </section>
+
+    <section class="output-panel panel">
+      <nav class="tabs" role="tablist">
+        <button class="tab active" role="tab" data-tab="brief">Project Brief</button>
+        <button class="tab" role="tab" data-tab="deliverables">Deliverables <span id="deliverableCount" class="count">0</span></button>
+        <button class="tab" role="tab" data-tab="questions">Client Questions <span id="questionCount" class="count">0</span></button>
+        <button class="tab" role="tab" data-tab="reply">Client Reply Loop</button>
+      </nav>
+
+      <div id="briefTab" class="tab-content active">
+        <div class="output-toolbar">
+          <div>
+            <span class="eyebrow">EDITABLE DOCUMENT</span>
+            <h2>Project brief</h2>
+          </div>
+          <div class="toolbar-actions">
+            <button id="copyBrief" class="button ghost">Copy Brief</button>
+            <button id="downloadBrief" class="button primary">Download .md</button>
+          </div>
+        </div>
+        <div class="brief-form">
+          <label>Project Title<input id="projectTitle" type="text" value="Untitled Project"></label>
+          <label>Project Type<select id="projectType"><option>Website</option><option>Web App</option><option>Mobile App</option><option>E-Commerce</option><option>UI/UX Design</option><option>Other</option></select></label>
+          <label class="full">Overview<textarea id="overview" rows="4"></textarea></label>
+          <label class="full">Confirmed Scope<textarea id="confirmedScope" rows="4" placeholder="One scope item per line"></textarea></label>
+          <label>Timeline<input id="timeline" type="text" value="To be confirmed"></label>
+          <label>Budget<input id="budget" type="text" value="To be confirmed"></label>
+          <label class="full">Content Ownership<textarea id="contentOwnership" rows="3">To be confirmed</textarea></label>
+          <label class="full">Definition of Done<textarea id="definitionDone" rows="3">To be confirmed</textarea></label>
+          <label class="full">Responsive Requirements<textarea id="responsiveRequirements" rows="2">To be confirmed</textarea></label>
+          <label class="full">Design Preferences<textarea id="designPreferences" rows="2">To be confirmed</textarea></label>
+        </div>
+      </div>
+
+      <div id="deliverablesTab" class="tab-content">
+        <div class="output-toolbar">
+          <div><span class="eyebrow">CONFIRMED WORK</span><h2>Deliverables checklist</h2></div>
+          <button id="copyChecklist" class="button ghost">Copy Checklist</button>
+        </div>
+        <div id="deliverablesList" class="deliverables-list"></div>
+        <button id="addDeliverable" class="button add-button">+ Add deliverable</button>
+      </div>
+
+      <div id="questionsTab" class="tab-content">
+        <div class="output-toolbar">
+          <div><span class="eyebrow">CLIENT COMMUNICATION</span><h2>Client questions</h2></div>
+          <button id="copyEmail" class="button primary">Copy Email Draft</button>
+        </div>
+        <div id="questionsList" class="questions-list"></div>
+      </div>
+
+      <div id="replyTab" class="tab-content">
+        <div class="output-toolbar">
+          <div><span class="eyebrow">HUMAN-IN-THE-LOOP UPDATES</span><h2>Update from client reply</h2></div>
+        </div>
+        <p class="reply-guidance">Paste the client's follow-up. BriefReady will suggest only reply-supported changes; nothing is applied until you accept it.</p>
+        <label class="reply-label" for="clientReply">Client reply</label>
+        <textarea id="clientReply" class="reply-input" rows="7" placeholder="Paste the client's email or chat response…"></textarea>
+        <button id="processReply" class="button primary">Process Client Reply</button>
+        <div id="replyError" class="error-box" hidden></div>
+        <div id="replyResults" class="reply-results" hidden>
+          <div class="reply-results-header"><h3>Proposed changes</h3><button id="acceptAll" class="button primary">Accept All</button></div>
+          <div id="replyProposals"></div>
+          <p id="replyEmptyState" class="reply-guidance" hidden></p>
+          <h3 class="unresolved-heading">Still unresolved</h3>
+          <ul id="unresolvedList" class="unresolved-list"></ul>
+        </div>
+        <div id="replyHistory" class="reply-history"></div>
+      </div>
+    </section>
+  </main>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
